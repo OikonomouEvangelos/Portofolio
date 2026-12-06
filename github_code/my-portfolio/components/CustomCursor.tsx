@@ -4,89 +4,57 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
 export default function CustomCursor() {
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const [isOverRobot, setIsOverRobot] = useState(false);
-  const [isHoveringText, setIsHoveringText] = useState(false);
+  const [mousePosition, setMousePosition] = useState({ x: -100, y: -100 });
+  const [isHoveringInteractive, setIsHoveringInteractive] = useState(false);
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
       setMousePosition({ x: e.clientX, y: e.clientY });
 
-      // 1. Ελέγχουμε αν είμαστε πάνω από κείμενο/links
       const target = e.target as HTMLElement;
-      const isText = target.closest("h1, h2, h3, h4, p, span, a, button, li, nav");
-      setIsHoveringText(!!isText);
-
-      // 2. Η ΜΑΓΕΙΑ: Φτιάχνουμε την αόρατη ζώνη του Ρομπότ
-      const centerX = window.innerWidth / 2;
-      const centerY = window.innerHeight / 2;
-      
-      // Πόσο απέχει το ποντίκι από το κέντρο της οθόνης;
-      const distanceX = Math.abs(e.clientX - centerX);
-      const distanceY = Math.abs(e.clientY - centerY);
-
-      // Αν το ποντίκι είναι κοντά στο κέντρο (σε ακτίνα περίπου 350-400px) 
-      // ΚΑΙ βρισκόμαστε τέρμα πάνω στη σελίδα (δεν έχουμε σκρολάρει)
-      if (distanceX < 350 && distanceY < 400 && window.scrollY < 100) {
-        setIsOverRobot(true);
-      } else {
-        setIsOverRobot(false);
-      }
-    };
-
-    const handleScroll = () => {
-      if (window.scrollY > 100) setIsOverRobot(false);
+      const isInteractive = target.closest("a, button, input, textarea, [data-hover]");
+      setIsHoveringInteractive(!!isInteractive);
     };
 
     window.addEventListener("mousemove", handleMouseMove);
-    window.addEventListener("scroll", handleScroll);
-
-    return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("scroll", handleScroll);
-    };
+    return () => window.removeEventListener("mousemove", handleMouseMove);
   }, []);
-
-  // Ενεργοποιούμε το Volt ΜΟΝΟ αν είμαστε στη ζώνη του ρομπότ ΚΑΙ όχι πάνω σε κείμενο
-  const showVolt = isOverRobot && !isHoveringText;
 
   return (
     <>
-      {/* Ο ΜΑΓΙΚΟΣ ΦΑΚΟΣ / ΑΥΡΑ */}
+      {/* Εξωτερικός δακτύλιος (μεγαλώνει διακριτικά σε links/κουμπιά) */}
       <motion.div
-        className="pointer-events-none fixed left-0 top-0 z-[9998] rounded-full"
+        className="pointer-events-none fixed left-0 top-0 z-[9998] hidden md:block rounded-full"
         animate={{
-          x: mousePosition.x - (showVolt ? 60 : 20),
-          y: mousePosition.y - (showVolt ? 60 : 20),
+          x: mousePosition.x - (isHoveringInteractive ? 28 : 18),
+          y: mousePosition.y - (isHoveringInteractive ? 28 : 18),
+          width: isHoveringInteractive ? 56 : 36,
+          height: isHoveringInteractive ? 56 : 36,
         }}
         transition={{
           type: "spring",
-          stiffness: 250, 
-          damping: 20,
-          mass: 0.5
+          stiffness: 300,
+          damping: 25,
+          mass: 0.4,
         }}
         style={{
-          width: showVolt ? 120 : 40,
-          height: showVolt ? 120 : 40,
-          backgroundColor: showVolt ? "rgba(204, 255, 0, 0.45)" : "#ffffff", 
-          mixBlendMode: showVolt ? "color-dodge" : "difference", 
-          filter: showVolt ? "blur(15px)" : "blur(2px)",
+          backgroundColor: "#ffffff",
+          mixBlendMode: "difference",
         }}
       />
 
-      {/* Η ΜΙΚΡΗ ΛΕΥΚΗ ΤΕΛΕΙΑ ΣΤΟ ΚΕΝΤΡΟ */}
+      {/* Κεντρική τελεία */}
       <motion.div
-        className="pointer-events-none fixed left-0 top-0 z-[9999] rounded-full bg-white"
+        className="pointer-events-none fixed left-0 top-0 z-[9999] hidden md:block rounded-full bg-white"
         animate={{
-          x: mousePosition.x - 3,
-          y: mousePosition.y - 3,
+          x: mousePosition.x - 2.5,
+          y: mousePosition.y - 2.5,
         }}
         transition={{ type: "tween", ease: "linear", duration: 0 }}
         style={{
-          width: 6,
-          height: 6,
+          width: 5,
+          height: 5,
           mixBlendMode: "difference",
-          opacity: showVolt ? 0 : 1 
         }}
       />
     </>
